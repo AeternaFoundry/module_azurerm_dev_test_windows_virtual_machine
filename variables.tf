@@ -60,6 +60,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.dev_test_windows_virtual_machines : (
+        (can(regex("^([a-zA-Z0-9]{1})([a-zA-Z0-9-]+)([a-zA-Z0-9]{1})$", v.name))) && (can(regex("([a-zA-Z-]+)", v.name)))
+      )
+    ])
+    error_message = "all of: may contain letters, numbers, or '-', must begin and end with a letter or number; cannot be all numbers (1 further check(s) enforced by the provider, not mirrored here)"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dev_test_windows_virtual_machines : (
+        can(regex("^[A-Za-z0-9_-]+$", v.lab_name))
+      )
+    ])
+    error_message = "Lab Name can only include alphanumeric characters, underscores, hyphens."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dev_test_windows_virtual_machines : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -84,10 +100,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.dev_test_windows_virtual_machines : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dev_test_windows_virtual_machines : (
         contains(["Standard", "Premium"], v.storage_type)
       )
     ])
     error_message = "must be one of: Standard, Premium"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dev_test_windows_virtual_machines : (
+        v.inbound_nat_rule == null || alltrue([for item in v.inbound_nat_rule : (contains(["Tcp", "Udp"], item.protocol))])
+      )
+    ])
+    error_message = "must be one of: Tcp, Udp"
   }
   validation {
     condition = alltrue([
@@ -97,6 +129,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
