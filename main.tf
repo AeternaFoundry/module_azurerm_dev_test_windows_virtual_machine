@@ -35,5 +35,15 @@ resource "azurerm_dev_test_windows_virtual_machine" "dev_test_windows_virtual_ma
       protocol     = inbound_nat_rule.value.protocol
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
