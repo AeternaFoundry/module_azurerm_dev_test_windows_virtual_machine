@@ -79,6 +79,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.dev_test_windows_virtual_machines : (
+        (v.password_key_vault_id == null) == (v.password_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both password_key_vault_id and password_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dev_test_windows_virtual_machines : (
         (can(regex("^([a-zA-Z0-9]{1})([a-zA-Z0-9-]+)([a-zA-Z0-9]{1})$", v.name))) && (can(regex("([a-zA-Z-]+)", v.name)))
       )
     ])
@@ -127,10 +135,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.dev_test_windows_virtual_machines : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dev_test_windows_virtual_machines : (
         contains(["Standard", "Premium"], v.storage_type)
       )
     ])
-    error_message = "must be one of: Standard, Premium"
+    error_message = "must be one of: \"Standard\", \"Premium\""
   }
   validation {
     condition = alltrue([
@@ -138,7 +154,7 @@ EOT
         v.inbound_nat_rule == null || alltrue([for item in v.inbound_nat_rule : (contains(["Tcp", "Udp"], item.protocol))])
       )
     ])
-    error_message = "must be one of: Tcp, Udp"
+    error_message = "must be one of: \"Tcp\", \"Udp\""
   }
   validation {
     condition = alltrue([
@@ -148,6 +164,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
