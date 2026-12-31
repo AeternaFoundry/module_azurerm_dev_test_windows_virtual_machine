@@ -159,11 +159,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.dev_test_windows_virtual_machines : (
+        v.inbound_nat_rule == null || alltrue([for item in v.inbound_nat_rule : (item.backend_port >= 1 && item.backend_port <= 65535)])
+      )
+    ])
+    error_message = "must be a valid port number (1-65535)"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dev_test_windows_virtual_machines : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
